@@ -50,7 +50,15 @@ interface Module {
   quiz: { id: string; title: string; passScore: number } | null;
   lessons: Lesson[];
 }
-interface CourseContent { id: string; title: string; slug: string; modules: Module[]; }
+interface CourseContent {
+  id: string;
+  title: string;
+  slug: string;
+  certificateEligible?: boolean;
+  certificateMinProgress?: number;
+  courseProgress?: number;
+  modules: Module[];
+}
 
 /* ───────────────────────── small pieces ────────────────────── */
 
@@ -301,7 +309,7 @@ function Drill({ exercise, index }: { exercise: Exercise; index: number }) {
 
           {result.selfAssessed && (
             <p className="text-xs text-gray-500">
-              Coding drills aren't auto-graded — compare your version against the reference above.
+              Coding drills aren&apos;t auto-graded — compare your version against the reference above.
             </p>
           )}
         </div>
@@ -348,8 +356,16 @@ export default function LearnPage() {
   }, [slug, router]);
 
   useEffect(() => {
-    if (status === "unauthenticated") { router.push("/login"); return; }
-    if (status === "authenticated") load();
+    if (status === "unauthenticated") {
+      router.push("/login");
+      return;
+    }
+    if (status === "authenticated") {
+      const timer = setTimeout(() => {
+        void load();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
   }, [status, load, router]);
 
   const flat = useMemo(
@@ -426,7 +442,8 @@ export default function LearnPage() {
                   onClick={() =>
                     setExpanded((p) => {
                       const n = new Set(p);
-                      n.has(mod.id) ? n.delete(mod.id) : n.add(mod.id);
+                      if (n.has(mod.id)) n.delete(mod.id);
+                      else n.add(mod.id);
                       return n;
                     })
                   }
@@ -482,7 +499,7 @@ export default function LearnPage() {
             );
           })}
 
-          {course.modules.length > 0 && course.modules.every((m) => m.status === "COMPLETED") && (
+          {course.certificateEligible && (
             <Link href={`/dashboard/courses/${slug}/certificate`}
               className="mx-4 mt-4 flex items-center justify-center gap-2 bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl">
               <Award size={14} /> Get your certificate
@@ -493,9 +510,17 @@ export default function LearnPage() {
 
       {/* ── main ── */}
       <main className="flex-1 min-w-0">
-        <div className="bg-[#232F3E] border-b border-white/10 px-4 sm:px-8 py-3 sticky top-0 z-10">
-          <p className="text-white text-sm font-semibold truncate">{active?.title ?? "Pick a lesson"}</p>
-          {activeModule && <p className="text-[11px] text-gray-500">{activeModule.title}</p>}
+        <div className="bg-[#232F3E] border-b border-white/10 px-4 sm:px-8 py-3 sticky top-0 z-10 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-white text-sm font-semibold truncate">{active?.title ?? "Pick a lesson"}</p>
+            {activeModule && <p className="text-[11px] text-gray-500">{activeModule.title}</p>}
+          </div>
+          {course.certificateEligible && (
+            <Link href={`/dashboard/courses/${slug}/certificate`}
+              className="lg:hidden shrink-0 inline-flex items-center gap-1.5 bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg">
+              <Award size={13} /> Certificate
+            </Link>
+          )}
         </div>
 
         <div className="p-4 sm:p-8">
