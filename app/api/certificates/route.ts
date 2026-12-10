@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { courseAccessBlocked } from "@/lib/access-lock";
 import {
   checkCertificateEligibility,
   generateCertificateCode,
@@ -40,14 +41,15 @@ function formatCertificateResponse(
     },
   };
 }
-import crypto from "crypto";
-import { courseAccessBlocked } from "@/lib/access-lock";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
   }
+
+  const blocked = courseAccessBlocked(session);
+  if (blocked) return blocked;
 
   const [user, certs] = await Promise.all([
     prisma.user.findUnique({
@@ -85,15 +87,6 @@ export async function GET() {
   return NextResponse.json(
     certs.map((c) => formatCertificateResponse(c, fallbackName))
   );
-  const blocked = courseAccessBlocked(session);
-  if (blocked) return blocked;
-
-  const certs = await prisma.certificate.findMany({
-    where: { userId: session.user.id },
-    include: { course: { select: { title: true } } },
-    orderBy: { issuedAt: "desc" },
-  });
-  return NextResponse.json(certs);
 }
 
 export async function POST(req: NextRequest) {
@@ -101,6 +94,9 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.id) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
   }
+
+  const blocked = courseAccessBlocked(session);
+  if (blocked) return blocked;
 
   let body: { courseId?: unknown } = {};
   try {
@@ -120,12 +116,6 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  const blocked = courseAccessBlocked(session);
-  if (blocked) return blocked;
-
-  const { courseId } = await req.json();
-  if (!courseId) return NextResponse.json({ message: "courseId is required." }, { status: 400 });
-
   const existing = await prisma.certificate.findUnique({
     where: { userId_courseId: { userId: session.user.id, courseId } },
     include: { course: { select: { title: true } } },
