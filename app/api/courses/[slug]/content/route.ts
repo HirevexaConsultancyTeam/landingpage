@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isEnrolled, syncCourseProgress } from "@/lib/progress";
+import { checkCertificateEligibility } from "@/lib/certificates";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -144,12 +145,17 @@ export async function GET(req: NextRequest, { params }: Params) {
     };
   });
 
+  const eligibility = await checkCertificateEligibility(userId, course.id);
+
   return NextResponse.json({
     id: course.id,
     title: course.title,
     slug: course.slug,
     instructor: course.instructor,
     level: course.level,
+    certificateEligible: eligibility.eligible,
+    certificateMinProgress: eligibility.minProgress,
+    courseProgress: eligibility.progressPercent,
     modules,
   });
 }
