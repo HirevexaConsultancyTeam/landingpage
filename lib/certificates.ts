@@ -215,22 +215,6 @@ export async function checkCertificateEligibility(
 
   const isAdmin = user?.role === "ADMIN";
 
-  if (isAdmin && user && course && course.published) {
-    return {
-      eligible: true,
-      status: 200,
-      message: "Admin preview certificate.",
-      minProgress: getCertificateMinProgress(),
-      progressPercent: 100,
-      completedLessons: allLessonIds.length,
-      totalLessons: allLessonIds.length,
-      finalScore: 100,
-      studentName: resolveStudentName(user),
-      courseTitle: course.title,
-      completedAt: new Date(),
-    };
-  }
-
   const completedRows =
     user && course && allLessonIds.length > 0
       ? await prisma.lessonProgress.findMany({
@@ -245,7 +229,7 @@ export async function checkCertificateEligibility(
 
   const result = evaluateCertificateEligibility({
     authenticated: Boolean(user),
-    registrationPaid: Boolean(user?.registrationPaid),
+    registrationPaid: Boolean(user?.registrationPaid) || isAdmin,
     coursePublished: Boolean(course?.published),
     enrolled: Boolean(enrollment),
     modules: (course?.modules ?? []).map((m) => ({
