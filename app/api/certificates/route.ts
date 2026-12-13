@@ -71,7 +71,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
   }
-  if (!user.registrationPaid) {
+  if (!user.registrationPaid && user.role !== "ADMIN") {
     return NextResponse.json(
       { message: "Complete your registration payment first." },
       { status: 402 }
