@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import RazorpayCheckoutButton from "@/app/components/RazorpayCheckoutButton";
+import CashfreeCheckoutButton from "@/app/components/CashfreeCheckoutButton";
 import { ShieldCheck } from "lucide-react";
 
 export default function RegistrationPaymentPage() {
@@ -18,7 +18,7 @@ export default function RegistrationPaymentPage() {
         <p className="text-sm text-[#565959] mb-6">
           Complete your ₹500 registration fee to activate your account and access your dashboard.
         </p>
-        <RazorpayCheckoutButton
+        <CashfreeCheckoutButton
           type="REGISTRATION"
           label="Pay ₹500 & Activate Account"
           className="w-full bg-[#FF9900] hover:bg-[#e88d00] text-gray-900 font-bold py-3 rounded-xl text-sm transition"

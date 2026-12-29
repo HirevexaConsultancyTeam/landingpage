@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
-import RazorpayCheckoutButton from "@/components/RazorpayCheckoutButton";
+import CashfreeCheckoutButton from "@/app/components/CashfreeCheckoutButton";
 
 interface Lesson { id: string; title: string; duration?: string | null; isPreview: boolean; order: number; }
 interface Module { id: string; title: string; description?: string | null; order: number; lessons: Lesson[]; }
@@ -222,7 +222,7 @@ export default function CourseDetailPage() {
     }
 
     return (
-      <RazorpayCheckoutButton
+      <CashfreeCheckoutButton
         type="COURSE"
         courseId={course!.id}
         label={compact ? "Enroll Now" : `Enroll Now — ₹${effectivePrice.toFixed(0)}`}
