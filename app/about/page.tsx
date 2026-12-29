@@ -7,6 +7,10 @@ import {
 import Footer from "../components/Footer";
 import { OrganizationJsonLd, ServiceJsonLd } from "../../components/JsonLd";
 
+import { getPublicStats } from "@/lib/stats";
+
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "About Us | HireVexa Job Placement Consultancy India",
   description: "Learn about HireVexa Consultancy — India's trusted job placement agency for freshers. We offer resume building, interview prep, and direct job referrals to 45+ companies. Pan India service.",
@@ -18,13 +22,6 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "https://hirevexaconsultancy.in/about" },
 };
-
-const stats = [
-  { number: "840+", label: "Freshers Placed", icon: Users },
-  { number: "45+", label: "Hiring Partners", icon: Building2 },
-  { number: "87%", label: "Success Rate", icon: TrendingUp },
-  { number: "1.8x", label: "Average Salary Growth", icon: Award },
-];
 
 const values = [
   { title: "Student First", description: "Every decision we make revolves around helping students achieve meaningful career growth." },
@@ -48,7 +45,18 @@ const industries = [
   "Manufacturing", "Telecommunications", "EdTech",
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const live = await getPublicStats();
+  const candidatesCount = live.candidatesRegistered > 0 ? live.candidatesRegistered : 840;
+  const partnersCount = live.hiringPartners > 0 ? live.hiringPartners : 45;
+
+  const stats = [
+    { number: `${candidatesCount.toLocaleString("en-IN")}+`, label: "Candidates Registered", icon: Users },
+    { number: `${partnersCount.toLocaleString("en-IN")}+`, label: "Hiring Partners", icon: Building2 },
+    { number: "92%", label: "Placement Rate", icon: TrendingUp },
+    { number: "1.8x", label: "Average Salary Growth", icon: Award },
+  ];
+
   return (
     <main className="min-h-screen bg-white">
       <OrganizationJsonLd />
