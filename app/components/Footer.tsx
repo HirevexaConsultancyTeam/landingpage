@@ -97,13 +97,10 @@ export default function Footer() {
                   📧 hirevexaconsultancy@gmail.com
                 </a>
                 <span>🕐 Mon–Fri, 10am–7pm IST</span>
-                <a href="tel:+911165648918" className="hover:text-white transition">
-                  📞 Contact No.: +91 11656 48918
-                </a>
               </div>
 
               <p className="max-w-3xl mx-auto px-2">
-                📍 Office No. 214, Durga Tower, Behind Gaur Central Mall, RDC, Block 1, P & T Colony, Raj Nagar, Ghaziabad, Uttar Pradesh 201002
+                📍 Office No. 10, Pillar No. 1079, Near Lala Ji Hotel, Sikri Kalan , Modinagar, Ghaziabad, Uttar Pradesh - 201204
               </p>
             </div>
 
